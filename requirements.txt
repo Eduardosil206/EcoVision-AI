@@ -6,3 +6,4 @@ joblib==1.6.0
 pillow==11.3.0
 google-genai==2.12.1
 python-multipart==0.0.34
+scikit-learn==1.6.1
