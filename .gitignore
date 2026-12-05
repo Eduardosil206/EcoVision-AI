@@ -1,0 +1,31 @@
+# Seguridad
+.env
+.env.*
+!.env.example
+*.key
+secrets.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+
+# Google Colab
+.ipynb_checkpoints/
+
+# Dataset y entrenamiento
+datos/train/
+datos/test/
+datos/EcoVision_Paso1_Datos_y_Entrenamiento.ipynb
+
+# Modelo que no utiliza actualmente el backend
+backend/modelo/ecovision_cnn_mejorado.keras
+
+# Archivos temporales
+*.log
+.DS_Store
+
+# Copia de seguridad del frontend
+frontend/index_antes_de_corregir.html

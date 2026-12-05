@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoVision AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f7f2;color:#20352a}
+header{background:linear-gradient(120deg,#14532d,#16a34a);color:white;padding:28px 7%}
+header h1{margin:0;font-size:30px}
+header p{margin:8px 0 0;color:#dcfce7}
+main{max-width:1100px;margin:30px auto;padding:0 18px}
+.intro{text-align:center;margin-bottom:25px}
+.intro h2{color:#166534;margin-bottom:8px}
+.model-list{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:25px 0}
+.model{background:white;border:1px solid #d8e8dc;border-radius:13px;padding:15px;text-align:center}
+.model strong{display:block;color:#166534;margin-bottom:6px}
+.model small{color:#64748b}
+.tabs{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:18px}
+.tab{border:0;border-radius:9px;padding:12px 17px;background:#dcebe0;color:#14532d;font-weight:bold;cursor:pointer}
+.tab.active{background:#15803d;color:white}
+.panel{display:none;background:white;border-radius:16px;padding:25px;box-shadow:0 5px 20px #173d2510}
+.panel.active{display:block}
+.panel h2{color:#166534;margin-top:0}
+.panel p{color:#64748b;line-height:1.5}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+label{display:block;font-weight:bold;font-size:14px;margin-bottom:6px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5d1;border-radius:8px;font-size:15px;background:white}
+button.action{background:#15803d;color:white;border:0;padding:13px 20px;border-radius:9px;font-weight:bold;cursor:pointer;margin-top:18px}
+button.action:hover{background:#166534}
+.result{margin-top:20px;padding:17px;border-radius:10px;background:#ecfdf3;border:1px solid #bbf7d0;display:none;line-height:1.6}
+.result strong{color:#166534}
+.note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:12px;border-radius:9px;margin-top:15px;font-size:13px;line-height:1.5}
+#preview{max-width:230px;max-height:190px;object-fit:contain;display:none;margin-top:15px;border-radius:10px}
+footer{text-align:center;color:#64748b;padding:25px;font-size:13px}
+@media(max-width:700px){.model-list{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}.panel{padding:18px}.tab{flex:1}}
+</style>
+</head>
+<body>
+<header>
+<h1>♻️ EcoVision AI</h1>
+<p>Inteligencia artificial para la clasificación y análisis de residuos</p>
+</header>
+
+<main>
+<section class="intro">
+<h2>Plataforma inteligente de gestión de residuos</h2>
+<p>Selecciona uno de los cuatro modelos de inteligencia artificial para realizar un análisis.</p>
+</section>
+
+<section class="model-list">
+<div class="model"><strong>01 · CNN</strong><small>Clasificación de imágenes</small></div>
+<div class="model"><strong>02 · K-Means</strong><small>Agrupamiento de residuos</small></div>
+<div class="model"><strong>03 · Random Forest</strong><small>Estimación de cantidades</small></div>
+<div class="model"><strong>04 · Isolation Forest</strong><small>Detección de anomalías</small></div>
+</section>
+
+<nav class="tabs">
+<button class="tab active" data-target="clasificador">Clasificador</button>
+<button class="tab" data-target="clustering">Clustering</button>
+<button class="tab" data-target="regresion">Regresión</button>
+<button class="tab" data-target="anomalias">Anomalías</button>
+</nav>
+
+<section id="clasificador" class="panel active">
+<h2>01. Clasificador de residuos – CNN</h2>
+<p>Sube una fotografía para identificar si el residuo corresponde a papel, plástico o vidrio.</p>
+<label for="archivo">Seleccionar imagen</label>
+<input type="file" id="archivo" accept="image/*">
+<img id="preview" alt="Vista previa de la imagen">
+<br>
+<button class="action" onclick="clasificar()">Analizar imagen</button>
+<div class="result" id="resultado-cnn"></div>
+</section>
+
+<section id="clustering" class="panel">
+<h2>02. Agrupamiento de residuos – K-Means</h2>
+<p>Ingresa las características del residuo para identificar a qué grupo pertenece.</p>
+<div class="form-grid">
+<div><label for="c_kg">Cantidad (kg)</label><input id="c_kg" type="number" min="0" step="0.1" value="25"></div>
+<div><label for="c_humedad">Humedad (%)</label><input id="c_humedad" type="number" min="0" max="100" value="40"></div>
+<div><label for="c_pureza">Pureza (%)</label><input id="c_pureza" type="number" min="0" max="100" value="85"></div>
+<div><label for="c_dias">Días almacenados</label><input id="c_dias" type="number" min="0" value="5"></div>
+</div>
+<button class="action" onclick="analizarClustering()">Identificar grupo</button>
+<div class="result" id="resultado-clustering"></div>
+</section>
+
+<section id="regresion" class="panel">
+<h2>03. Estimación de residuos – Random Forest</h2>
+<p>Ingresa los datos para obtener una estimación demostrativa de la cantidad de residuos.</p>
+<div class="form-grid">
+<div><label for="r_dia">Día de la semana</label>
+<select id="r_dia">
+<option value="0">Lunes</option><option value="1">Martes</option>
+<option value="2" selected>Miércoles</option><option value="3">Jueves</option>
+<option value="4">Viernes</option><option value="5">Sábado</option>
+<option value="6">Domingo</option>
+</select></div>
+<div><label for="r_mes">Mes</label>
+<select id="r_mes">
+<option value="1">Enero</option><option value="2">Febrero</option>
+<option value="3">Marzo</option><option value="4">Abril</option>
+<option value="5">Mayo</option><option value="6" selected>Junio</option>
+<option value="7">Julio</option><option value="8">Agosto</option>
+<option value="9">Septiembre</option><option value="10">Octubre</option>
+<option value="11">Noviembre</option><option value="12">Diciembre</option>
+</select></div>
+<div><label for="r_tipo">Tipo de residuo</label>
+<select id="r_tipo">
+<option value="0">Papel</option><option value="1" selected>Plástico</option><option value="2">Vidrio</option>
+</select></div>
+<div><label for="r_humedad">Humedad (%)</label><input id="r_humedad" type="number" min="0" max="100" value="40"></div>
+<div><label for="r_pureza">Pureza (%)</label><input id="r_pureza" type="number" min="0" max="100" value="85"></div>
+</div>
+<button class="action" onclick="analizarRegresion()">Estimar cantidad</button>
+<div class="result" id="resultado-regresion"></div>
+<div class="note">Esta estimación es demostrativa: el modelo fue entrenado con datos simulados y no representa todavía una predicción basada en registros reales.</div>
+</section>
+
+<section id="anomalias" class="panel">
+<h2>04. Detector de anomalías – Isolation Forest</h2>
+<p>Evalúa si un registro presenta características inusuales frente a los datos utilizados para entrenar el modelo.</p>
+<div class="form-grid">
+<div><label for="a_kg">Cantidad (kg)</label><input id="a_kg" type="number" min="0" step="0.1" value="25"></div>
+<div><label for="a_humedad">Humedad (%)</label><input id="a_humedad" type="number" min="0" max="100" value="40"></div>
+<div><label for="a_pureza">Pureza (%)</label><input id="a_pureza" type="number" min="0" max="100" value="85"></div>
+<div><label for="a_dias">Días almacenados</label><input id="a_dias" type="number" min="0" value="5"></div>
+</div>
+<button class="action" onclick="analizarAnomalias()">Detectar anomalías</button>
+<div class="result" id="resultado-anomalias"></div>
+<div class="note">La detección es demostrativa y utiliza datos simulados. Debe validarse con registros reales antes de utilizarse para tomar decisiones.</div>
+</section>
+</main>
+
+<footer>EcoVision AI · Proyecto académico de inteligencia artificial</footer>
+
+<script>
+const API = window.location.origin;
+
+document.querySelectorAll(".tab").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    document.getElementById(b.dataset.target).classList.add("active");
+  });
+});
+
+document.getElementById("archivo").addEventListener("change",e=>{
+  const f=e.target.files[0];
+  const img=document.getElementById("preview");
+  if(f){img.src=URL.createObjectURL(f);img.style.display="block";}
+  else{img.style.display="none";}
+});
+
+function mostrar(id,html){
+  const el=document.getElementById(id);
+  el.innerHTML=html;
+  el.style.display="block";
+}
+
+function numero(id){
+  const v=document.getElementById(id).value;
+  if(v.trim()==="") throw new Error("Completa todos los campos.");
+  const n=Number(v);
+  if(!Number.isFinite(n)) throw new Error("Ingresa valores numéricos válidos.");
+  return n;
+}
+
+async function enviar(ruta,datos){
+  const respuesta=await fetch(API+ruta,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(datos)
+  });
+  const data=await respuesta.json();
+  if(!respuesta.ok) throw new Error(data.detail || "No se pudo realizar el análisis.");
+  return data;
+}
+
+async function clasificar(){
+  const f=document.getElementById("archivo").files[0];
+  if(!f){alert("Selecciona una imagen primero.");return;}
+  const form=new FormData();
+  form.append("archivo",f);
+  try{
+    const r=await fetch(API+"/api/predecir",{method:"POST",body:form});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.detail || "No se pudo analizar la imagen.");
+    const nombres={papel:"PAPEL",plastico:"PLÁSTICO",vidrio:"VIDRIO"};
+    mostrar("resultado-cnn",`<strong>Residuo identificado: ${nombres[d.residuo] || d.residuo.toUpperCase()}</strong><br>Confianza del modelo: ${d.confianza}%`);
+  }catch(e){mostrar("resultado-cnn","Error: "+e.message);}
+}
+
+async function analizarClustering(){
+  try{
+    const d=await enviar("/api/clustering",{
+      cantidad_kg:numero("c_kg"),humedad:numero("c_humedad"),
+      pureza:numero("c_pureza"),almacenamiento_dias:numero("c_dias")
+    });
+    mostrar("resultado-clustering",`<strong>Grupo identificado: ${d.grupo}</strong><br>${d.mensaje}<br><small>${d.nota}</small>`);
+  }catch(e){mostrar("resultado-clustering","Error: "+e.message);}
+}
+
+async function analizarRegresion(){
+  try{
+    const d=await enviar("/api/regresion",{
+      dia_semana:numero("r_dia"),mes:numero("r_mes"),
+      tipo_codigo:numero("r_tipo"),humedad:numero("r_humedad"),
+      pureza:numero("r_pureza")
+    });
+    mostrar("resultado-regresion",`<strong>Cantidad estimada: ${d.cantidad_estimada_kg} ${d.unidad}</strong><br><small>${d.nota}</small>`);
+  }catch(e){mostrar("resultado-regresion","Error: "+e.message);}
+}
+
+async function analizarAnomalias(){
+  try{
+    const d=await enviar("/api/anomalias",{
+      cantidad_kg:numero("a_kg"),humedad:numero("a_humedad"),
+      pureza:numero("a_pureza"),almacenamiento_dias:numero("a_dias")
+    });
+    mostrar("resultado-anomalias",`<strong>${d.resultado}</strong><br>Indicador: ${d.es_anomalia ? "Se detectó una anomalía" : "No se detectaron anomalías"}<br>Puntuación: ${d.puntuacion}<br><small>${d.nota}</small>`);
+  }catch(e){mostrar("resultado-anomalias","Error: "+e.message);}
+}
+</script>
+
+<style>
+#ecobot-button {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 9999;
+    background: #16834a;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 15px 22px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 14px #0003;
+}
+#ecobot-window {
+    position: fixed;
+    bottom: 85px;
+    right: 22px;
+    z-index: 9999;
+    width: 340px;
+    max-width: calc(100vw - 30px);
+    height: 450px;
+    max-height: calc(100vh - 120px);
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px #0004;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+#ecobot-window[hidden] {
+    display: none;
+}
+.ecobot-header {
+    background: #16834a;
+    color: white;
+    padding: 16px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+}
+#ecobot-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+}
+#ecobot-messages {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    background: #f4f8f5;
+}
+.ecobot-message {
+    padding: 10px 12px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.ecobot-bot {
+    background: white;
+    border: 1px solid #ddd;
+    margin-right: 25px;
+}
+.ecobot-user {
+    background: #d9f4df;
+    margin-left: 25px;
+}
+.ecobot-input-area {
+    display: flex;
+    padding: 10px;
+    gap: 7px;
+    border-top: 1px solid #ddd;
+}
+#ecobot-input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 9px;
+    outline: none;
+}
+#ecobot-send {
+    background: #16834a;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 0 15px;
+    cursor: pointer;
+}
+#ecobot-send:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+</style>
+
+<button id="ecobot-button" type="button">💬 EcoBot</button>
+
+<div id="ecobot-window" hidden>
+    <div class="ecobot-header">
+        <span>🌱 EcoBot - Asistente IA</span>
+        <button id="ecobot-close" type="button">×</button>
+    </div>
+
+    <div id="ecobot-messages">
+        <div class="ecobot-message ecobot-bot">
+            ¡Hola! Soy EcoBot. 🌱
+            ¿En qué puedo ayudarte sobre reciclaje o EcoVision AI?
+        </div>
+    </div>
+
+    <div class="ecobot-input-area">
+        <input id="ecobot-input" type="text"
+               maxlength="2000"
+               placeholder="Escribe tu pregunta...">
+        <button id="ecobot-send" type="button">Enviar</button>
+    </div>
+</div>
+
+<script>
+(function () {
+    const button = document.getElementById("ecobot-button");
+    const panel = document.getElementById("ecobot-window");
+    const close = document.getElementById("ecobot-close");
+    const input = document.getElementById("ecobot-input");
+    const send = document.getElementById("ecobot-send");
+    const messages = document.getElementById("ecobot-messages");
+
+    button.addEventListener("click", () => {
+        panel.hidden = !panel.hidden;
+    });
+
+    close.addEventListener("click", () => {
+        panel.hidden = true;
+    });
+
+    function agregarMensaje(texto, tipo) {
+        const elemento = document.createElement("div");
+        elemento.className = "ecobot-message " + tipo;
+        elemento.textContent = texto;
+        messages.appendChild(elemento);
+        messages.scrollTop = messages.scrollHeight;
+        return elemento;
+    }
+
+    async function enviarMensaje() {
+        const mensaje = input.value.trim();
+
+        if (!mensaje || send.disabled) return;
+
+        agregarMensaje(mensaje, "ecobot-user");
+        input.value = "";
+        send.disabled = true;
+
+        const cargando = agregarMensaje("EcoBot está pensando...", "ecobot-bot");
+
+        try {
+            const respuesta = await fetch(API + "/api/chatbot", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ mensaje: mensaje })
+            });
+
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(datos.detail || "No se pudo obtener respuesta.");
+            }
+
+            cargando.textContent = datos.respuesta || "No recibí una respuesta.";
+        } catch (error) {
+            cargando.textContent =
+                "No pude conectarme. Comprueba que el servidor esté funcionando.";
+            console.error("Error de EcoBot:", error);
+        } finally {
+            send.disabled = false;
+            input.focus();
+            messages.scrollTop = messages.scrollHeight;
+        }
+    }
+
+    send.addEventListener("click", enviarMensaje);
+
+    input.addEventListener("keydown", (evento) => {
+        if (evento.key === "Enter") enviarMensaje();
+    });
+})();
+</script>
+
+
+
+
+</body>
+</html>
