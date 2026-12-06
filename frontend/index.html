@@ -428,5 +428,190 @@ async function analizarAnomalias(){
 
 
 
+
+<!-- ECOBOT WIDGET -->
+<style id="ecobot-widget">
+#ecobot-button {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 9999;
+    background: #16834a;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 14px 22px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 15px #0003;
+}
+#ecobot-panel {
+    display: none;
+    position: fixed;
+    bottom: 85px;
+    right: 22px;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    height: 450px;
+    max-height: 70vh;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px #0004;
+    z-index: 9999;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+#ecobot-header {
+    background: #16834a;
+    color: white;
+    padding: 16px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+}
+#ecobot-messages {
+    height: calc(100% - 125px);
+    padding: 12px;
+    overflow-y: auto;
+    background: #f5f8f5;
+}
+.ecobot-message {
+    padding: 10px 12px;
+    margin: 8px 0;
+    border-radius: 12px;
+    max-width: 85%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+.ecobot-user {
+    background: #d8f3df;
+    margin-left: auto;
+}
+.ecobot-bot {
+    background: white;
+    border: 1px solid #ddd;
+}
+#ecobot-form {
+    display: flex;
+    gap: 6px;
+    padding: 10px;
+    background: white;
+}
+#ecobot-input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    outline: none;
+}
+#ecobot-send {
+    background: #16834a;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 10px 14px;
+    cursor: pointer;
+}
+#ecobot-send:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+</style>
+
+<button id="ecobot-button" type="button">💬 EcoBot</button>
+
+<div id="ecobot-panel">
+    <div id="ecobot-header">
+        <span>🌱 EcoBot - Asistente virtual</span>
+        <button id="ecobot-close" type="button"
+            style="background:none;border:0;color:white;font-size:20px;cursor:pointer">✕</button>
+    </div>
+    <div id="ecobot-messages">
+        <div class="ecobot-message ecobot-bot">
+            ¡Hola! Soy EcoBot 🌱. ¿En qué puedo ayudarte sobre reciclaje y EcoVision AI?
+        </div>
+    </div>
+    <form id="ecobot-form">
+        <input id="ecobot-input" maxlength="2000"
+            placeholder="Escribe tu mensaje..." autocomplete="off" required>
+        <button id="ecobot-send" type="submit">Enviar</button>
+    </form>
+</div>
+
+<script>
+(function () {
+    const button = document.getElementById("ecobot-button");
+    const panel = document.getElementById("ecobot-panel");
+    const close = document.getElementById("ecobot-close");
+    const form = document.getElementById("ecobot-form");
+    const input = document.getElementById("ecobot-input");
+    const messages = document.getElementById("ecobot-messages");
+    const send = document.getElementById("ecobot-send");
+
+    button.addEventListener("click", () => {
+        panel.style.display = panel.style.display === "block" ? "none" : "block";
+    });
+
+    close.addEventListener("click", () => {
+        panel.style.display = "none";
+    });
+
+    function addMessage(text, type) {
+        const message = document.createElement("div");
+        message.className = "ecobot-message " + type;
+        message.textContent = text;
+        messages.appendChild(message);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const mensaje = input.value.trim();
+        if (!mensaje || send.disabled) return;
+
+        addMessage(mensaje, "ecobot-user");
+        input.value = "";
+        send.disabled = true;
+        send.textContent = "...";
+
+        const loading = document.createElement("div");
+        loading.className = "ecobot-message ecobot-bot";
+        loading.textContent = "EcoBot está pensando...";
+        messages.appendChild(loading);
+        messages.scrollTop = messages.scrollHeight;
+
+        try {
+            const response = await fetch(API + "/api/chatbot", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({mensaje: mensaje})
+            });
+
+            const data = await response.json();
+            loading.remove();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "No se pudo obtener una respuesta.");
+            }
+
+            addMessage(data.respuesta || "No recibí una respuesta.", "ecobot-bot");
+        } catch (error) {
+            loading.remove();
+            addMessage("No pude conectarme con EcoBot. Inténtalo nuevamente.", "ecobot-bot");
+            console.error("Error EcoBot:", error);
+        } finally {
+            send.disabled = false;
+            send.textContent = "Enviar";
+            input.focus();
+        }
+    });
+})();
+</script>
+<!-- FIN ECOBOT -->
+
 </body>
 </html>

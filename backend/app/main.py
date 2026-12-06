@@ -23,7 +23,7 @@ RUTA_WEB = BASE.parent / "frontend" / "index.html"
 RUTA_MODELOS = BASE / "modelo"
 
 # MODELO 1: CLASIFICADOR CNN
-modelo = load_model(RUTA_MODELOS / "ecovision_cnn.keras")
+modelo = load_model(RUTA_MODELOS / "ecovision_cnn_inferencia.keras", compile=False)
 clases = ["papel", "plastico", "vidrio"]
 
 # MODELO 2: CLUSTERING
